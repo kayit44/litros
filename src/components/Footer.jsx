@@ -36,7 +36,7 @@ export default function Footer() {
           <h2>İletişim</h2>
           <ul>
             <li><a href={WA_URL} target="_blank" rel="noopener noreferrer">WhatsApp ile sipariş</a></li>
-            <li><a href={`tel:+${EXAMPLE_WHATSAPP_NUMBER}`}>+90 000 000 00 00</a></li>
+            <li></li>
             <li><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a></li>
           </ul>
           <p className="site-footer__location">İstanbul geneline hizmet</p>
