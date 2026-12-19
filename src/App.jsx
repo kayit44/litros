@@ -1,24 +1,25 @@
 import { useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { motion as Motion, AnimatePresence } from "framer-motion";
-import Navbar           from "./components/Navbar";
-import Hero             from "./components/Hero";
-import Gallery          from "./components/Gallery";
-import About            from "./components/About";
-import HowItWorks       from "./components/HowItWorks";
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
+import { AnimatePresence, motion as Motion } from "framer-motion";
+import Navbar from "./components/Navbar";
 import FloatingWhatsApp from "./components/FloatingWhatsApp";
-import Footer           from "./components/Footer";
+import Footer from "./components/Footer";
 import Dashboard        from "./pages/admin/Dashboard";
 import Login            from "./pages/admin/Login";
 import CakeDetail       from "./pages/CakeDetail";
+import Collection from "./pages/Collection";
+import Contact from "./pages/Contact";
+import Home from "./pages/Home";
+import NotFound from "./pages/NotFound";
+import Story from "./pages/Story";
 import { supabase }     from "./lib/supabase";
 
 function LoadingScreen() {
   return (
     <div style={{
       minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
-      background: "var(--cream)", fontFamily: "'Jost', sans-serif",
-      fontSize: "11px", letterSpacing: "3px", textTransform: "uppercase", color: "var(--gold)",
+      background: "var(--paper)", fontFamily: "'Jost', sans-serif",
+      fontSize: "11px", letterSpacing: "3px", textTransform: "uppercase", color: "var(--accent)",
     }}>
       Yükleniyor...
     </div>
@@ -28,93 +29,72 @@ function LoadingScreen() {
 function Loader({ onComplete }) {
   return (
     <Motion.div
+      className="intro-screen"
       initial={{ opacity: 1 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.8, ease: "easeInOut" } }}
-      style={{
-        position: "fixed", inset: 0,
-        background: "#2A1A1F",
-        display: "flex", flexDirection: "column",
-        alignItems: "center", justifyContent: "center",
-        zIndex: 9999,
-      }}
+      exit={{ opacity: 0, transition: { duration: 0.45, ease: "easeOut" } }}
+      role="status"
+      aria-label="Litros Cake House açılıyor"
     >
       <Motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-        style={{ marginBottom: "32px" }}
+        className="intro-screen__logo"
+        initial={{ opacity: 0, y: 18, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
       >
-        <img src="/images/logo.png" alt="Litros Cake House"
-          style={{ height: "100px", width: "auto" }} />
+        <img src="/images/logo.png" alt="Litros Cake House" />
       </Motion.div>
-
-      <div style={{
-        width: "160px", height: "1px",
-        background: "rgba(201,169,110,0.15)",
-        position: "relative", overflow: "hidden",
-      }}>
-        <Motion.div
-          initial={{ x: "-100%" }}
-          animate={{ x: "0%" }}
-          transition={{ duration: 1.6, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.3 }}
+      <p className="intro-screen__tagline">El yapımı butik pastalar</p>
+      <div className="intro-screen__track" aria-hidden="true">
+        <Motion.span
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
           onAnimationComplete={onComplete}
-          style={{
-            position: "absolute", inset: 0,
-            background: "linear-gradient(to right, transparent, var(--gold), var(--gold-light))",
-          }}
         />
       </div>
-
-      <Motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.5, duration: 0.5 }}
-        style={{
-          fontFamily: "'Jost', sans-serif",
-          fontSize: "9px", letterSpacing: "4px",
-          textTransform: "uppercase",
-          color: "rgba(201,169,110,0.5)",
-          marginTop: "16px",
-        }}
-      >
-        El yapımı · özel tasarım
-      </Motion.p>
     </Motion.div>
   );
 }
 
-function HomePage() {
-  const isReturn = !!sessionStorage.getItem('galleryScrollPending');
-  const [loading, setLoading] = useState(!isReturn);
-
-  useEffect(() => {
-    document.title = "Litros Cake House · El Yapımı Butik Pastalar";
-  }, []);
-
+function HomeRoute() {
+  const [loading, setLoading] = useState(true);
   return (
     <>
       <AnimatePresence mode="wait">
-        {loading && <Loader key="loader" onComplete={() => setLoading(false)} />}
+        {loading && <Loader key="intro" onComplete={() => setLoading(false)} />}
       </AnimatePresence>
+      <Home />
+    </>
+  );
+}
 
-      {!loading && (
-        <Motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6 }}
-        >
-          <Navbar />
-          <main>
-            <Hero />
-            <Gallery />
-            <About />
-            <HowItWorks />
-          </main>
-          <Footer />
-          <FloatingWhatsApp />
-        </Motion.div>
-      )}
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if ((pathname === "/pastalar" || pathname.startsWith("/pastalar/")) && sessionStorage.getItem("galleryScrollPending")) return;
+    if (hash) {
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (target) {
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname, hash]);
+
+  return null;
+}
+
+function PublicLayout() {
+  return (
+    <>
+      <a className="skip-link" href="#main-content">İçeriğe geç</a>
+      <Navbar />
+      <Outlet />
+      <Footer />
+      <FloatingWhatsApp />
     </>
   );
 }
@@ -154,11 +134,20 @@ function AdminLoginRoute() {
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
-        <Route path="/"            element={<HomePage />} />
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<HomeRoute />} />
+          <Route path="/pastalar/:categoryId" element={<Collection />} />
+          <Route path="/pastalar" element={<Collection />} />
+          <Route path="/hikayemiz" element={<Story />} />
+          <Route path="/siparis" element={<Navigate to="/#siparis" replace />} />
+          <Route path="/iletisim" element={<Contact />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+        <Route path="/pasta/:id" element={<CakeDetail />} />
         <Route path="/admin"       element={<AdminRoute />} />
         <Route path="/admin/giris" element={<AdminLoginRoute />} />
-        <Route path="/pasta/:id"   element={<CakeDetail />} />
       </Routes>
     </BrowserRouter>
   );
